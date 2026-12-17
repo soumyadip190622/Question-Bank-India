@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">University Archive</span>
+        <h1 class="section-title">Indian Universities</h1>
+        <p class="section-subtitle">Explore Central, State, Private and Deemed university semester and annual examination papers.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+      <a href="/universities" class="btn btn-sm {% if not selected_type %}btn-primary{% else %}btn-secondary{% endif %}">All Types</a>
+      {% for t in ['Central', 'State', 'Private', 'Deemed'] %}
+        <a href="/universities?type={{ t }}" class="btn btn-sm {% if selected_type == t %}btn-primary{% else %}btn-secondary{% endif %}">{{ t }} Universities</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-3">
+      {% for univ in universities %}
+      <a href="/university/{{ univ.slug }}" class="card card-interactive">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="badge badge-blue">{{ univ.university_type }}</span>
+          <span class="text-xs muted">{{ univ.paper_count }} papers</span>
+        </div>
+        <h2 style="font-size:1.08rem;color:var(--color-navy);margin-bottom:4px;">{{ univ.name }}</h2>
+        <p class="text-xs muted mb-0">{{ univ.city or "" }}{% if univ.state_name %}, {{ univ.state_name }}{% endif %}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

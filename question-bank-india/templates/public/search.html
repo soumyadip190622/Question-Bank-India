@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section" style="padding-top:34px;">
+  <div class="container">
+    <div style="margin-bottom:24px;">
+      <h1 class="section-title">{{ page_heading }}</h1>
+      <p class="section-subtitle">{{ page_subheading }}</p>
+
+      <form id="search-top-form" class="search-box mt-2" data-smart-search style="max-width:100%;">
+        <input
+          id="search-page-query"
+          type="search"
+          name="q"
+          value="{{ active_filters.q }}"
+          placeholder="Search exam, subject, year, state, university..."
+          aria-label="Search query"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <div class="search-layout">
+      <aside id="filter-sidebar" class="filter-sidebar" aria-label="Filter question papers">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h2 style="font-size:1rem;margin:0;color:var(--color-navy);">Filters</h2>
+          <div style="display:flex;gap:8px;">
+            <button id="clear-filters-btn" type="button" class="btn btn-sm btn-ghost">Clear All</button>
+            <button id="close-mobile-filters" type="button" class="btn btn-sm btn-secondary mobile-filter-trigger">Done</button>
+          </div>
+        </div>
+
+        <form id="search-filters-form">
+          <div class="form-group">
+            <label class="form-label" for="f-category">Category</label>
+            <select id="f-category" name="category" class="form-control">
+              <option value="">All Categories</option>
+              {% for c in filters.categories %}
+                <option value="{{ c.slug }}" {% if active_filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-exam">Examination</label>
+            <select id="f-exam" name="exam" class="form-control">
+              <option value="">All Examinations</option>
+              {% for e in filters.exams %}
+                <option value="{{ e.slug }}" {% if active_filters.exam == e.slug %}selected{% endif %}>{{ e.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-year">Year</label>
+            <select id="f-year" name="year" class="form-control">
+              <option value="">All Years</option>
+              {% for y in filters.years %}
+                <option value="{{ y }}" {% if active_filters.year == (y|string) %}selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-subject">Subject</label>
+            <select id="f-subject" name="subject" class="form-control">
+              <option value="">All Subjects</option>
+              {% for s in filters.subjects %}
+                <option value="{{ s.slug }}" {% if active_filters.subject == s.slug %}selected{% endif %}>{{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-state">State / UT</label>
+            <select id="f-state" name="state" class="form-control">
+              <option value="">All States &amp; UTs</option>
+              {% for st in filters.states %}
+                <option value="{{ st.slug }}" {% if active_filters.state == st.slug %}selected{% endif %}>{{ st.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-language">Language</label>
+            <select id="f-language" name="language" class="form-control">
+              <option value="">All Languages</option>
+              {% for l in filters.languages %}
+                <option value="{{ l.code }}" {% if active_filters.language == l.code or active_filters.language == l.name %}selected{% endif %}>{{ l.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-university">University</label>
+            <select id="f-university" name="university" class="form-control">
+              <option value="">All Universities</option>
+              {% for u in filters.universities %}
+                <option value="{{ u.slug }}" {% if active_filters.university == u.slug %}selected{% endif %}>{{ u.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-stage">Exam Stage</label>
+            <select id="f-stage" name="stage" class="form-control">
+              <option value="">All Stages</option>
+              {% for sg in filters.stages %}
+                <option value="{{ sg }}" {% if active_filters.stage == sg %}selected{% endif %}>{{ sg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-class">Class / Level</label>
+            <select id="f-class" name="class" class="form-control">
+              <option value="">All Classes</option>
+              {% for cl in filters.classes %}
+                <option value="{{ cl }}" {% if active_filters.class == cl %}selected{% endif %}>{{ cl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-semester">Semester</label>
+            <select id="f-semester" name="semester" class="form-control">
+              <option value="">All Semesters</option>
+              {% for sem in filters.semesters %}
+                <option value="{{ sem }}" {% if active_filters.semester == sem %}selected{% endif %}>{{ sem }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-ptype">Paper Type</label>
+            <select id="f-ptype" name="paper_type" class="form-control">
+              <option value="">All Types</option>
+              {% for pt in filters.paper_types %}
+                <option value="{{ pt }}" {% if active_filters.paper_type == pt %}selected{% endif %}>{{ pt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="f-ver">Verification Status</label>
+            <select id="f-ver" name="verification_status" class="form-control">
+              <option value="">Any Status</option>
+              <option value="verified" {% if active_filters.verification_status == 'verified' %}selected{% endif %}>Verified Official</option>
+              <option value="pending" {% if active_filters.verification_status == 'pending' %}selected{% endif %}>Pending Review</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;">
+            <input id="f-pdf-only" type="checkbox" name="pdf_only" value="1" {% if active_filters.pdf_only == '1' %}checked{% endif %}>
+            <label for="f-pdf-only" class="text-sm">PDF / Direct Resource Available Only</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Apply Filters</button>
+        </form>
+      </aside>
+
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="open-mobile-filters" type="button" class="btn btn-secondary btn-sm mobile-filter-trigger">Filters</button>
+            <span class="text-sm muted">
+              Showing <strong>{{ results.total }}</strong> matching question paper{{ '' if results.total == 1 else 's' }}
+            </span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="sort-select" class="text-sm muted">Sort by:</label>
+            <select id="sort-select" class="form-control" style="width:auto;padding:7px 12px;">
+              <option value="latest" {% if active_filters.sort == 'latest' %}selected{% endif %}>Latest first</option>
+              <option value="oldest" {% if active_filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+              <option value="downloads" {% if active_filters.sort == 'downloads' %}selected{% endif %}>Most downloaded</option>
+              <option value="popular" {% if active_filters.sort == 'popular' %}selected{% endif %}>Most popular</option>
+              <option value="title" {% if active_filters.sort == 'title' %}selected{% endif %}>Alphabetical (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="search-results-wrap">
+          {% if results['items'] %}
+            <div class="grid-2">
+              {% for paper in results['items'] %}
+                {% include "partials/paper_card.html" %}
+              {% endfor %}
+            </div>
+
+            {% if results.total_pages > 1 %}
+            <nav class="pagination" aria-label="Pagination">
+              {% for pnum in range(1, results.total_pages + 1) %}
+                <a
+                  href="?{% for k, v in active_filters.items() if v %}{{ k }}={{ v }}&{% endfor %}page={{ pnum }}"
+                  class="page-btn {% if pnum == results.page %}active{% endif %}"
+                >{{ pnum }}</a>
+              {% endfor %}
+            </nav>
+            {% endif %}
+          {% else %}
+            <div class="empty-state">
+              <h3 style="color:var(--color-navy);margin-bottom:8px;">No matching question papers found</h3>
+              <p class="muted text-sm" style="max-width:460px;margin:0 auto 16px;">
+                Try removing one or more filters, searching by a broader exam name like UPSC, CBSE, JEE or GATE, or browsing all papers.
+              </p>
+              <a href="/papers" class="btn btn-primary">Reset &amp; Browse All Papers</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/search.js"></script>
+{% endblock %}

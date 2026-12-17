@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Examinations Directory</span>
+        <h1 class="section-title">All Indian Examinations</h1>
+        <p class="section-subtitle">Browse competitive, entrance, school board, state PSC and university examinations.</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+      <a href="/exams" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-secondary{% endif %}">All Streams</a>
+      {% for c in categories %}
+        <a href="/exams?category={{ c.slug }}" class="btn btn-sm {% if selected_category == c.slug %}btn-primary{% else %}btn-secondary{% endif %}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-4">
+      {% for ex in exams %}
+      <a href="/exam/{{ ex.slug }}" class="card card-interactive exam-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="badge badge-blue">{{ ex.level }}</span>
+            <span class="text-xs muted">{{ ex.paper_count }} papers</span>
+          </div>
+          <h2 style="font-size:1.05rem;color:var(--color-navy);margin-bottom:4px;">{{ ex.name }}</h2>
+          <p class="text-xs muted mb-0">{{ ex.conducting_body or ex.category_name }}</p>
+        </div>
+        <div class="mt-2 text-xs" style="color:var(--color-primary);font-weight:600;">View Archive &rarr;</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="card auth-wrap">
+      <h1 style="font-size:1.5rem;color:var(--color-navy);margin-bottom:6px;">Create Student Account</h1>
+      <p class="text-sm muted mb-3">Save bookmarks, track downloaded papers and contribute verified official paper links.</p>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" name="full_name" class="form-control" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password (min 8 characters)</label>
+          <input id="reg-password" type="password" name="password" class="form-control" required minlength="8">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-exam">Target Examination (optional)</label>
+          <input id="reg-exam" type="text" name="target_exam" class="form-control" placeholder="e.g. UPSC CSE, JEE Main, CBSE Class 12">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-state">Preferred State / UT</label>
+          <select id="reg-state" name="preferred_state_id" class="form-control">
+            <option value="">Select State / UT</option>
+            {% for st in states %}
+              <option value="{{ st.id }}">{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+      </form>
+
+      <p class="text-xs muted mt-3 mb-0" style="text-align:center;">
+        Already registered? <a href="/login" style="color:var(--color-primary);font-weight:600;">Login here</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  document.getElementById("register-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      const res = await window.QBI.apiFetch("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(fd.entries())),
+      });
+      window.QBI.showToast(res.message, "success");
+      window.location.href = res.redirect || "/dashboard";
+    } catch (err) {
+      window.QBI.showToast(err.message, "error");
+    }
+  });
+</script>
+{% endblock %}
