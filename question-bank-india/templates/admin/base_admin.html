@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin Sidebar">
+      <a href="/" class="admin-brand">
+        <img src="/static/img/logo.svg" alt="Question Bank India Logo" style="width:30px;height:30px;">
+        <span>QBI Admin</span>
+      </a>
+      <nav class="admin-nav">
+        <a href="/admin" class="admin-nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/admin/papers" class="admin-nav-link {% if active_nav == 'papers' %}active{% endif %}">Question Papers</a>
+        <a href="/admin/papers/upload" class="admin-nav-link {% if active_nav == 'upload' %}active{% endif %}">Upload Paper</a>
+        <a href="/admin/bulk-upload" class="admin-nav-link {% if active_nav == 'bulk-upload' %}active{% endif %}">Bulk Upload</a>
+        <a href="/admin/categories" class="admin-nav-link {% if active_nav == 'categories' %}active{% endif %}">Categories</a>
+        <a href="/admin/exams" class="admin-nav-link {% if active_nav == 'exams' %}active{% endif %}">Exams</a>
+        <a href="/admin/subjects" class="admin-nav-link {% if active_nav == 'subjects' %}active{% endif %}">Subjects</a>
+        <a href="/admin/states" class="admin-nav-link {% if active_nav == 'states' %}active{% endif %}">States</a>
+        <a href="/admin/universities" class="admin-nav-link {% if active_nav == 'universities' %}active{% endif %}">Universities</a>
+        <a href="/admin/users" class="admin-nav-link {% if active_nav == 'users' %}active{% endif %}">Users</a>
+        <a href="/admin/submissions" class="admin-nav-link {% if active_nav == 'submissions' %}active{% endif %}">Submissions</a>
+        <a href="/admin/reports" class="admin-nav-link {% if active_nav == 'reports' %}active{% endif %}">Reports</a>
+        <a href="/admin/analytics" class="admin-nav-link {% if active_nav == 'analytics' %}active{% endif %}">Analytics</a>
+        <a href="/admin/settings" class="admin-nav-link {% if active_nav == 'settings' %}active{% endif %}">Settings</a>
+        <button type="button" class="admin-nav-link" style="background:none;border:none;text-align:left;width:100%;" data-logout-btn>Logout</button>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="admin-sidebar-toggle" type="button" class="btn btn-sm btn-secondary mobile-filter-trigger">Menu</button>
+          <span style="font-weight:700;color:var(--color-navy);">{{ page_title.replace(' – Admin', '') }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge badge-blue">{{ user.role }}</span>
+          <span class="text-sm muted">{{ user.full_name }}</span>
+          <a href="/" class="btn btn-sm btn-secondary">View Site</a>
+        </div>
+      </header>
+      <main class="admin-content">
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script type="module" src="/static/js/app.js"></script>
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

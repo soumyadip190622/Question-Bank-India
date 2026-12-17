@@ -1,0 +1,162 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_content %}
+<div class="card">
+  <h1 style="font-size:1.3rem;color:var(--color-navy);margin-bottom:6px;">
+    {{ 'Edit Question Paper' if editing_paper else 'Add New Question Paper' }}
+  </h1>
+  <p class="text-sm muted mb-3">Attach a direct official PDF link from original examination portals or upload a PDF file directly.</p>
+
+  <form id="admin-paper-form" data-editing-id="{{ editing_paper.id if editing_paper else '' }}">
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="p-title">Paper Title *</label>
+        <input id="p-title" name="title" class="form-control" required value="{{ editing_paper.title if editing_paper else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-exam">Examination</label>
+        <select id="p-exam" name="exam_id" class="form-control">
+          <option value="">Select Exam</option>
+          {% for e in filters.exams %}
+            <option value="{{ e.id }}" {% if editing_paper and editing_paper.exam_id == e.id %}selected{% endif %}>{{ e.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="form-group">
+        <label class="form-label" for="p-year">Year *</label>
+        <input id="p-year" name="year" type="number" min="1990" max="2035" class="form-control" required value="{{ editing_paper.year if editing_paper else 2025 }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-stage">Exam Stage</label>
+        <input id="p-stage" name="stage" class="form-control" placeholder="Prelims / Mains / Tier 1" value="{{ editing_paper.stage or '' if editing_paper else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-class">Class / Level</label>
+        <input id="p-class" name="class_level" class="form-control" placeholder="Class 12 / Graduate / UG" value="{{ editing_paper.class_level or '' if editing_paper else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-sem">Semester</label>
+        <input id="p-sem" name="semester" class="form-control" placeholder="Sem 1 .. Sem 8" value="{{ editing_paper.semester or '' if editing_paper else '' }}">
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label" for="p-type">Paper Type</label>
+        <select id="p-type" name="paper_type" class="form-control">
+          {% for pt in filters.paper_types %}
+            <option value="{{ pt }}" {% if editing_paper and editing_paper.paper_type == pt %}selected{% endif %}>{{ pt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-state">State / UT</label>
+        <select id="p-state" name="state_id" class="form-control">
+          <option value="">National / None</option>
+          {% for st in filters.states %}
+            <option value="{{ st.id }}" {% if editing_paper and editing_paper.state_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-univ">University</label>
+        <select id="p-univ" name="university_id" class="form-control">
+          <option value="">None</option>
+          {% for u in filters.universities %}
+            <option value="{{ u.id }}" {% if editing_paper and editing_paper.university_id == u.id %}selected{% endif %}>{{ u.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="p-desc">Description</label>
+      <textarea id="p-desc" name="description" rows="3" class="form-control">{{ editing_paper.description or '' if editing_paper else '' }}</textarea>
+    </div>
+
+    <div class="grid-3">
+      <div class="form-group">
+        <label class="form-label" for="p-src-url">Direct Original Resource PDF URL</label>
+        <input id="p-src-url" name="source_url" type="url" class="form-control" placeholder="https://upsc.gov.in/.../paper.pdf" value="{{ editing_paper.source_url or '' if editing_paper else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-src-type">Source Type</label>
+        <select id="p-src-type" name="source_type" class="form-control">
+          <option value="Official Portal" {% if editing_paper and editing_paper.source_type == 'Official Portal' %}selected{% endif %}>Official Portal</option>
+          <option value="University Archive" {% if editing_paper and editing_paper.source_type == 'University Archive' %}selected{% endif %}>University Archive</option>
+          <option value="Public Domain" {% if editing_paper and editing_paper.source_type == 'Public Domain' %}selected{% endif %}>Public Domain</option>
+          <option value="Verified Submission" {% if editing_paper and editing_paper.source_type == 'Verified Submission' %}selected{% endif %}>Verified Submission</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-attr">Source Attribution</label>
+        <input id="p-attr" name="source_attribution" class="form-control" placeholder="e.g. UPSC (upsc.gov.in)" value="{{ editing_paper.source_attribution or '' if editing_paper else '' }}">
+      </div>
+    </div>
+
+    {% if not editing_paper %}
+    <div class="form-group">
+      <label class="form-label" for="pdf-file-input">Or Upload Local PDF Document (max 25 MB, SHA-256 deduplicated)</label>
+      <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" class="form-control">
+      <div id="pdf-upload-status" class="text-xs muted mt-1"></div>
+    </div>
+    {% endif %}
+
+    <div class="grid-3">
+      <div class="form-group">
+        <span class="form-label">Categories</span>
+        {% set sel_cats = editing_paper.categories | map(attribute='id') | list if editing_paper else [] %}
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto;border:1px solid var(--color-border);padding:8px;border-radius:8px;">
+          {% for c in filters.categories %}
+            <label class="text-sm"><input type="checkbox" name="category_ids" value="{{ c.id }}" {% if c.id in sel_cats %}checked{% endif %}> {{ c.name }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group">
+        <span class="form-label">Subjects</span>
+        {% set sel_subjs = editing_paper.subjects | map(attribute='id') | list if editing_paper else [] %}
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto;border:1px solid var(--color-border);padding:8px;border-radius:8px;">
+          {% for s in filters.subjects %}
+            <label class="text-sm"><input type="checkbox" name="subject_ids" value="{{ s.id }}" {% if s.id in sel_subjs %}checked{% endif %}> {{ s.name }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group">
+        <span class="form-label">Languages</span>
+        {% set sel_langs = editing_paper.languages | map(attribute='id') | list if editing_paper else [] %}
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:140px;overflow:auto;border:1px solid var(--color-border);padding:8px;border-radius:8px;">
+          {% for l in filters.languages %}
+            <label class="text-sm"><input type="checkbox" name="language_ids" value="{{ l.id }}" {% if l.id in sel_langs %}checked{% endif %}> {{ l.name }}</label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="p-ver">Verification Status</label>
+        <select id="p-ver" name="verification_status" class="form-control">
+          <option value="verified" {% if editing_paper and editing_paper.verification_status == 'verified' %}selected{% endif %}>Verified</option>
+          <option value="pending" {% if editing_paper and editing_paper.verification_status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="rejected" {% if editing_paper and editing_paper.verification_status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-pub">Publication Status</label>
+        <select id="p-pub" name="publication_status" class="form-control">
+          <option value="published" {% if editing_paper and editing_paper.publication_status == 'published' %}selected{% endif %}>Published</option>
+          <option value="draft" {% if editing_paper and editing_paper.publication_status == 'draft' %}selected{% endif %}>Save as Draft</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button type="submit" class="btn btn-primary">{{ 'Update Question Paper' if editing_paper else 'Save Question Paper' }}</button>
+      <a href="/admin/papers" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
