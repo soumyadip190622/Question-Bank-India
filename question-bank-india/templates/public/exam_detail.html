@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section" style="padding-top:30px;">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span>&rsaquo;</span>
+      <a href="/exams">Exams</a><span>&rsaquo;</span>
+      {% if exam.category_slug %}
+        <a href="/category/{{ exam.category_slug }}">{{ exam.category_name }}</a><span>&rsaquo;</span>
+      {% endif %}
+      <span>{{ exam.name }}</span>
+      {% if selected_year %}<span>&rsaquo;</span><span>{{ selected_year }}</span>{% endif %}
+    </nav>
+
+    <div class="card mb-3">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+        <div>
+          <span class="badge badge-blue">{{ exam.level }} Examination</span>
+          <h1 class="section-title mt-1">{{ exam.name }}{% if selected_year %} ({{ selected_year }}){% endif %}</h1>
+          <p class="section-subtitle">{{ exam.description }}</p>
+          {% if exam.conducting_body %}
+            <div class="text-sm muted mt-1">Conducting Body: <strong>{{ exam.conducting_body }}</strong></div>
+          {% endif %}
+        </div>
+        {% if exam.official_website %}
+          <a href="{{ exam.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Official Portal &nearr;</a>
+        {% endif %}
+      </div>
+
+      {% if years %}
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--color-border);">
+        <span class="text-sm muted">Filter by Year:</span>
+        <a href="/exam/{{ exam.slug }}" class="btn btn-sm {% if not selected_year %}btn-primary{% else %}btn-secondary{% endif %}">All Years</a>
+        {% for y in years %}
+          <a href="/exam/{{ exam.slug }}/{{ y }}" class="btn btn-sm {% if selected_year == y %}btn-primary{% else %}btn-secondary{% endif %}">{{ y }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if results['items'] %}
+      <div class="grid-3">
+        {% for paper in results['items'] %}
+          {% include "partials/paper_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No papers found for this selection</h3>
+        <a href="/exam/{{ exam.slug }}" class="btn btn-primary mt-2">View All {{ exam.name }} Papers</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

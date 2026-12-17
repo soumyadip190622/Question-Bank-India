@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section" style="padding-top:32px;">
+  <div class="container">
+    <div class="card mb-3" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div>
+        <span class="badge badge-blue">{{ user.role }}</span>
+        <h1 class="section-title mt-1">Welcome, {{ user.full_name }}</h1>
+        <p class="muted text-sm mb-0">{{ user.email }}{% if user.target_exam %} &bull; Target Exam: <strong>{{ user.target_exam }}</strong>{% endif %}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        {% if user.role in ['ADMIN', 'SUPER_ADMIN'] %}
+          <a href="/admin" class="btn btn-primary">Open Admin Dashboard</a>
+        {% endif %}
+        <a href="/search" class="btn btn-secondary">Find More Papers</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Bookmarked Papers -->
+      <div class="card">
+        <h2 style="font-size:1.15rem;color:var(--color-navy);margin-bottom:14px;">Saved Bookmarks ({{ bookmarks | length }})</h2>
+        {% if bookmarks %}
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for b in bookmarks %}
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--color-bg-muted);">
+                <div>
+                  <a href="/paper/{{ b.slug }}" style="font-weight:600;color:var(--color-navy);">{{ b.title }}</a>
+                  <div class="text-xs muted">{{ b.exam_name or 'Exam' }} &bull; {{ b.year }}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <a href="/paper/{{ b.slug }}/preview" class="btn btn-sm btn-secondary">Preview</a>
+                  <button type="button" class="btn btn-sm btn-ghost" data-bookmark-btn data-paper-id="{{ b.id }}" data-bookmarked="true">Remove</button>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm muted mb-0">No saved bookmarks yet. Open any paper and click <strong>Save Bookmark</strong>.</p>
+        {% endif %}
+      </div>
+
+      <!-- Download History -->
+      <div class="card">
+        <h2 style="font-size:1.15rem;color:var(--color-navy);margin-bottom:14px;">Recent Download &amp; Preview History</h2>
+        {% if downloads %}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for d in downloads %}
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--color-bg-muted);">
+                <div>
+                  <a href="/paper/{{ d.slug }}" style="font-weight:600;">{{ d.title }}</a>
+                  <div class="text-xs muted">{{ d.exam_name or '' }} &bull; {{ d.year }}</div>
+                </div>
+                <span class="badge badge-slate">{{ d.action_type }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm muted mb-0">No preview or download history recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid-2 mt-3">
+      <!-- Submit a Paper -->
+      <div class="card">
+        <h2 style="font-size:1.15rem;color:var(--color-navy);margin-bottom:6px;">Submit an Official Question Paper</h2>
+        <p class="text-sm muted mb-2">Share a direct official PDF link or upload a verified paper for admin review.</p>
+        <form id="student-submit-form">
+          <div class="form-group">
+            <label class="form-label" for="sub-title">Paper Title</label>
+            <input id="sub-title" name="title" class="form-control" required placeholder="e.g. CBSE Class 12 Chemistry Board Paper (2024)">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="sub-exam">Exam Name</label>
+              <input id="sub-exam" name="exam_name" class="form-control" required placeholder="e.g. CBSE Class 12">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sub-year">Year</label>
+              <input id="sub-year" name="year" type="number" min="1990" max="2035" value="2025" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sub-url">Direct Official PDF URL</label>
+            <input id="sub-url" name="source_url" type="url" class="form-control" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sub-file">Or Upload PDF (optional)</label>
+            <input id="sub-file" name="file" type="file" accept=".pdf,application/pdf" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sub-notes">Notes</label>
+            <textarea id="sub-notes" name="notes" rows="2" class="form-control" placeholder="Exam shift, stage or source notes..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit for Verification</button>
+        </form>
+
+        {% if submissions %}
+        <div class="mt-3" style="padding-top:14px;border-top:1px solid var(--color-border);">
+          <h3 style="font-size:0.95rem;">My Submissions</h3>
+          {% for s in submissions %}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;" class="text-sm">
+              <span>{{ s.title }}</span>
+              <span class="badge {% if s.status == 'approved' %}badge-green{% elif s.status == 'rejected' %}badge-red{% else %}badge-amber{% endif %}">{{ s.status }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Profile Management -->
+      <div class="card">
+        <h2 style="font-size:1.15rem;color:var(--color-navy);margin-bottom:6px;">Profile Preferences</h2>
+        <p class="text-sm muted mb-2">Keep your target exam and state preferences up to date.</p>
+        <form id="profile-form">
+          <div class="form-group">
+            <label class="form-label" for="pf-name">Full Name</label>
+            <input id="pf-name" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pf-exam">Target Examination</label>
+            <input id="pf-exam" name="target_exam" class="form-control" value="{{ user.target_exam or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pf-state">Preferred State / UT</label>
+            <select id="pf-state" name="preferred_state_id" class="form-control">
+              <option value="">Select State / UT</option>
+              {% for st in states %}
+                <option value="{{ st.id }}" {% if user.preferred_state_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  document.getElementById("student-submit-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      const res = await window.QBI.apiFetch("/api/submissions", { method: "POST", body: fd });
+      window.QBI.showToast(res.message, "success");
+      setTimeout(() => window.location.reload(), 800);
+    } catch (err) {
+      window.QBI.showToast(err.message, "error");
+    }
+  });
+
+  document.getElementById("profile-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      const res = await window.QBI.apiFetch("/api/auth/profile", {
+        method: "PATCH",
+        body: JSON.stringify(Object.fromEntries(fd.entries())),
+      });
+      window.QBI.showToast(res.message, "success");
+    } catch (err) {
+      window.QBI.showToast(err.message, "error");
+    }
+  });
+</script>
+{% endblock %}

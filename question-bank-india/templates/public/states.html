@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Regional Archives</span>
+        <h1 class="section-title">Indian States &amp; Union Territories</h1>
+        <p class="section-subtitle">Select any of India's 28 States or 8 Union Territories to view State PSC, State Board and regional University papers.</p>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <input
+        id="state-quick-filter"
+        type="search"
+        class="form-control"
+        style="max-width:400px;"
+        placeholder="Search state or PSC exam (e.g. Maharashtra, MPSC, Delhi)..."
+      >
+    </div>
+
+    <h2 style="font-size:1.2rem;color:var(--color-navy);margin-bottom:14px;">28 Indian States</h2>
+    <div id="state-quick-grid" class="state-grid mb-3">
+      {% for st in states_list %}
+      <a href="/state/{{ st.slug }}" class="state-pill" data-state-name="{{ st.name }}" data-state-exam="{{ st.featured_exam or '' }}">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="state-code">{{ st.code }}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:600;color:var(--color-navy);">{{ st.name }}</div>
+            <div class="text-xs muted">{{ st.featured_exam or st.capital }}</div>
+          </div>
+        </div>
+        <span class="badge badge-slate">{{ st.paper_count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <h2 style="font-size:1.2rem;color:var(--color-navy);margin-bottom:14px;margin-top:32px;">8 Union Territories</h2>
+    <div class="state-grid">
+      {% for ut in uts_list %}
+      <a href="/state/{{ ut.slug }}" class="state-pill">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="state-code">{{ ut.code }}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:600;color:var(--color-navy);">{{ ut.name }}</div>
+            <div class="text-xs muted">{{ ut.featured_exam or ut.capital }}</div>
+          </div>
+        </div>
+        <span class="badge badge-slate">{{ ut.paper_count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

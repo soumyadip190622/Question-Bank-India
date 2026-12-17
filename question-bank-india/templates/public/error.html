@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:600px;">
+    <div class="empty-state">
+      <span class="badge badge-red">{{ status_code }}</span>
+      <h1 class="section-title mt-2">{{ detail }}</h1>
+      <p class="muted">Use the search bar or return to the homepage to find verified question papers.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;">
+        <a href="/" class="btn btn-primary">Go Home</a>
+        <a href="/search" class="btn btn-secondary">Search Papers</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

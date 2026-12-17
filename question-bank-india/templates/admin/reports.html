@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+
+{% block admin_content %}
+<div class="card mb-3">
+  <h1 style="font-size:1.25rem;color:var(--color-navy);margin-bottom:4px;">Error Reports &amp; Copyright Takedowns</h1>
+  <p class="text-sm muted mb-0">Investigate broken PDF links, incorrect metadata reports and takedown notices.</p>
+</div>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Reason &amp; Details</th><th>Paper</th><th>Reporter</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="admin-reports-tbody"></tbody>
+  </table>
+</div>
+{% endblock %}

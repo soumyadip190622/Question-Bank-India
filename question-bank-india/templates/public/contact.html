@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:760px;">
+    <div class="card">
+      <span class="section-eyebrow">Support &amp; Legal</span>
+      <h1 class="section-title">Contact Question Bank India</h1>
+      <p class="muted">Have a broken link, paper correction, partnership inquiry or copyright takedown request? Send us a message below and our team will review it promptly.</p>
+
+      <form id="contact-form" class="mt-3">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="c-name">Your Name</label>
+            <input id="c-name" name="reporter_name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="c-email">Email Address</label>
+            <input id="c-email" type="email" name="reporter_email" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="c-reason">Subject / Inquiry Type</label>
+          <select id="c-reason" name="reason" class="form-control">
+            <option value="General Support">General Support</option>
+            <option value="Broken Link">Broken Official PDF Link</option>
+            <option value="Copyright / Takedown">Copyright / Takedown Notice</option>
+            <option value="University Partnership">University / Board Collaboration</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="c-details">Message</label>
+          <textarea id="c-details" name="details" rows="5" class="form-control" required placeholder="Share full details, exam name or document URL..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+  document.getElementById("contact-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      const res = await window.QBI.apiFetch("/api/reports", {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(fd.entries())),
+      });
+      window.QBI.showToast(res.message, "success");
+      e.target.reset();
+    } catch (err) {
+      window.QBI.showToast(err.message, "error");
+    }
+  });
+</script>
+{% endblock %}

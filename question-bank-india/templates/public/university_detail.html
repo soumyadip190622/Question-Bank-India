@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section" style="padding-top:30px;">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span>&rsaquo;</span>
+      <a href="/universities">Universities</a><span>&rsaquo;</span>
+      <span>{{ university.name }}</span>
+    </nav>
+
+    <div class="card mb-3" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div>
+        <span class="badge badge-blue">{{ university.university_type }} University</span>
+        <h1 class="section-title mt-1">{{ university.name }}</h1>
+        <p class="section-subtitle">{{ university.description }}</p>
+        <div class="text-sm muted mt-1">{{ university.city or "" }}{% if university.state_name %}, {{ university.state_name }}{% endif %}</div>
+      </div>
+      {% if university.official_website %}
+        <a href="{{ university.official_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">University Website &nearr;</a>
+      {% endif %}
+    </div>
+
+    {% if results['items'] %}
+      <div class="grid-3">
+        {% for paper in results['items'] %}
+          {% include "partials/paper_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No university papers uploaded for {{ university.name }} yet</h3>
+        <a href="/universities" class="btn btn-primary mt-2">Browse Other Universities</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

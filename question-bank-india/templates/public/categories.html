@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">All Categories</span>
+        <h1 class="section-title">Examination Categories</h1>
+        <p class="section-subtitle">Structured archive covering national competitive, board, entrance, state government and university papers.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      {% for cat in categories %}
+      <article class="card card-interactive category-card">
+        <div>
+          <h2 style="font-size:1.15rem;color:var(--color-navy);margin-bottom:8px;">{{ cat.name }}</h2>
+          <p class="text-sm muted">{{ cat.description }}</p>
+        </div>
+        <div class="category-card-footer">
+          <span class="badge badge-blue">{{ cat.paper_count | format_number }} Papers</span>
+          <a href="/category/{{ cat.slug }}" class="btn btn-sm btn-primary">Explore</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
